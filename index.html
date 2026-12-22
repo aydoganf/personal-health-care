@@ -141,7 +141,7 @@ th.d, td.d { width: 52px; text-align: right; }
           <form novalidate>
             <div class="fields">
               <label><span>Değer (mg/dL)</span><input name="deger" type="text" inputmode="decimal" autocomplete="off" placeholder="98.5"></label>
-              <label class="wide"><span>Tarih ve saat</span><input name="tarih" type="datetime-local"></label>
+              <label class="wide"><span>Tarih</span><input name="tarih" type="date"></label>
               <button class="save">Kaydet</button>
             </div>
             <div class="err" role="alert" hidden></div>
@@ -154,7 +154,7 @@ th.d, td.d { width: 52px; text-align: right; }
           <form novalidate>
             <div class="fields">
               <label><span>Değer (kg)</span><input name="deger" type="text" inputmode="decimal" autocomplete="off" placeholder="80.5"></label>
-              <label class="wide"><span>Tarih ve saat</span><input name="tarih" type="datetime-local"></label>
+              <label class="wide"><span>Tarih</span><input name="tarih" type="date"></label>
               <button class="save">Kaydet</button>
             </div>
             <div class="err" role="alert" hidden></div>
@@ -296,22 +296,33 @@ function aralikMetni(t) {
 }
 
 /* ---------- Tarih ---------- */
-const zaman = (t) => new Date(t.length === 10 ? t + 'T12:00' : t).getTime();
+// Eski kayıtlarda saat de bulunabilir ("2026-12-21T08:10"); gösterilmez, yalnızca aynı günün sıralamasında kullanılır.
+const GUN = 864e5;
+const gun = (t) => t.slice(0, 10);
+const ogle = (t) => new Date(gun(t) + 'T12:00').getTime();
 const iki = (n) => String(n).padStart(2, '0');
-function simdi(saatli) {
+function bugun() {
   const d = new Date();
-  const g = `${d.getFullYear()}-${iki(d.getMonth() + 1)}-${iki(d.getDate())}`;
-  return saatli ? `${g}T${iki(d.getHours())}:${iki(d.getMinutes())}` : g;
+  return `${d.getFullYear()}-${iki(d.getMonth() + 1)}-${iki(d.getDate())}`;
 }
 function tarihYaz(t) {
-  const d = new Date(zaman(t));
-  return `${d.getDate()} ${AYLAR[d.getMonth()]} ${d.getFullYear()}` + (t.length > 10 ? `, ${iki(d.getHours())}.${iki(d.getMinutes())}` : '');
+  const d = new Date(ogle(t));
+  return `${d.getDate()} ${AYLAR[d.getMonth()]} ${d.getFullYear()}`;
 }
 function eksenTarihi(ms, aralik) {
-  const d = new Date(ms), GUN = 864e5;
-  if (aralik < 2 * GUN) return `${iki(d.getHours())}.${iki(d.getMinutes())}`;
+  const d = new Date(ms);
   if (aralik > 300 * GUN) return `${AYLAR[d.getMonth()]} ${d.getFullYear()}`;
   return `${d.getDate()} ${AYLAR[d.getMonth()]}`;
+}
+// Sıralı kayıtların grafikteki yeri: aynı günün kayıtları üst üste binmesin diye güne eşit dağıtılır.
+function zamanlar(k) {
+  const adet = {}, sira = {};
+  for (const x of k) adet[gun(x.tarih)] = (adet[gun(x.tarih)] || 0) + 1;
+  return k.map((x) => {
+    const g = gun(x.tarih);
+    sira[g] = (sira[g] || 0) + 1;
+    return ogle(g) + (sira[g] / (adet[g] + 1) - 0.5) * GUN;
+  });
 }
 
 /* ---------- DOM yardımcıları ---------- */
@@ -332,7 +343,12 @@ function durumEtiketi(d) {
   e.append(d.ad);
   return e;
 }
-const sirala = (k) => [...k].sort((a, b) => zaman(a.tarih) - zaman(b.tarih));
+// Aynı günde önce saatli eski kayıtlar, sonra saatsizler giriş sırasıyla gelir (id giriş zamanıyla başlar).
+const siraAnahtari = (x) => `${gun(x.tarih)}${x.tarih.slice(10) || '~'} ${x.id}`;
+const sirala = (k) => [...k].sort((a, b) => {
+  const x = siraAnahtari(a), y = siraAnahtari(b);
+  return x < y ? -1 : x > y ? 1 : 0;
+});
 
 function farkYaz(k) {
   if (k.length < 2) return 'ilk kayıt';
@@ -379,9 +395,9 @@ function grafik(k, ad, birim, sinirlar) {
   }
   const o = olcek(noktalar);
   const Y = (v) => 100 - ((v - o.alt) / (o.ust - o.alt)) * 100;
-  const t0 = zaman(k[0].tarih), aralik = zaman(k[k.length - 1].tarih) - t0;
-  const n = k.map((x) => ({
-    x: aralik ? ((zaman(x.tarih) - t0) / aralik) * 100 : 50,
+  const z = zamanlar(k), t0 = z[0], aralik = z[z.length - 1] - t0;
+  const n = k.map((x, i) => ({
+    x: aralik ? ((z[i] - t0) / aralik) * 100 : 50,
     y: Y(x.deger),
     metin: [`${x.deger}${birim ? ' ' + birim : ''}`, tarihYaz(x.tarih), durum(x.deger, sinirlar)?.ad].filter(Boolean).join(' · ')
   }));
@@ -410,8 +426,9 @@ function grafik(k, ad, birim, sinirlar) {
   plot.append(svg);
   for (const c of o.cizgiler) { const e = el('div', 'y', c.etiket); e.style.top = c.oran + '%'; plot.append(e); }
   let onceki = null;
-  for (const oran of aralik ? [0, 1 / 3, 2 / 3, 1] : [0.5]) {
-    const metin = aralik ? eksenTarihi(t0 + aralik * oran, aralik) : eksenTarihi(t0, 864e6);
+  const tekGun = gun(k[0].tarih) === gun(k[k.length - 1].tarih);
+  for (const oran of tekGun ? [0.5] : aralik < 3 * GUN ? [0, 1] : [0, 1 / 3, 2 / 3, 1]) {
+    const metin = eksenTarihi(t0 + aralik * oran, aralik);
     if (metin === onceki) continue;
     onceki = metin;
     const e = el('div', 'x', metin); e.style.left = oran * 100 + '%'; plot.append(e);
@@ -603,21 +620,21 @@ function aralikOku(form) {
   if (sonuc.min != null && sonuc.maks != null && sonuc.min >= sonuc.maks) return hata(form, 'maks', 'Maks, min değerinden büyük olmalı');
   return sonuc;
 }
-function temizle(form, saatli) {
+function temizle(form) {
   hata(form);
   form.elements.deger.value = '';
-  form.elements.tarih.value = simdi(saatli);
+  form.elements.tarih.value = bugun();
 }
 
 for (const tur of Object.keys(OLCUMLER)) {
   const form = $(`[data-olcum="${tur}"] form`);
-  form.elements.tarih.value = simdi(true);
+  form.elements.tarih.value = bugun();
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     const kayit = kayitOku(form);
     if (!kayit) return;
     if (kayit.deger === 0) return hata(form, 'deger', 'Değer sıfırdan büyük olmalı');
-    if (guncelle((v) => { v[tur].push(kayit); })) { temizle(form, true); bildir(`${OLCUMLER[tur].ad} kaydedildi.`); }
+    if (guncelle((v) => { v[tur].push(kayit); })) { temizle(form); bildir(`${OLCUMLER[tur].ad} kaydedildi.`); }
   });
 }
 
@@ -627,7 +644,7 @@ function yeniAc(acik) {
   yeniDugme.textContent = acik ? 'Vazgeç' : '+ Yeni tahlil';
   yeniDugme.setAttribute('aria-expanded', String(acik));
   for (const a of ['ad', 'birim', 'min', 'maks']) yeniForm.elements[a].value = '';
-  temizle(yeniForm, false);
+  temizle(yeniForm);
   if (acik) yeniForm.elements.ad.focus();
 }
 yeniDugme.addEventListener('click', () => yeniAc(yeniKart.hidden));
@@ -652,13 +669,13 @@ yeniForm.addEventListener('submit', (e) => {
 });
 
 const detayForm = $('#sayfa-tahlil form');
-detayForm.elements.tarih.value = simdi(false);
+detayForm.elements.tarih.value = bugun();
 detayForm.addEventListener('submit', (e) => {
   e.preventDefault();
   const t = tahlilBul(veri, acikTahlil() ?? '');
   const kayit = t && kayitOku(detayForm);
   if (!kayit) return;
-  if (guncelle((v) => tahlileEkle(v, t, kayit))) { temizle(detayForm, false); bildir(`${t.ad} kaydedildi.`); }
+  if (guncelle((v) => tahlileEkle(v, t, kayit))) { temizle(detayForm); bildir(`${t.ad} kaydedildi.`); }
 });
 
 const aralikForm = $('#aralik-form'), aralikAc = $('#aralik-ac');
@@ -691,7 +708,7 @@ aralikForm.addEventListener('submit', (e) => {
 });
 
 window.addEventListener('hashchange', () => {
-  temizle(detayForm, false);
+  temizle(detayForm);
   aralikDuzenle(false);
   sayfaCiz();
   window.scrollTo(0, 0);

@@ -33,8 +33,8 @@ Veri yapısı:
 
 ```json
 {
-  "seker": [{ "id": "...", "tarih": "2026-12-21T08:10", "deger": 95.6 }],
-  "kilo": [{ "id": "...", "tarih": "2026-12-21T08:00", "deger": 80.5 }],
+  "seker": [{ "id": "...", "tarih": "2026-12-21", "deger": 95.6 }],
+  "kilo": [{ "id": "...", "tarih": "2026-12-21", "deger": 80.5 }],
   "tahliller": [
     {
       "ad": "HbA1c",
@@ -47,7 +47,7 @@ Veri yapısı:
 }
 ```
 
-`min` ve `maks` isteğe bağlıdır; bu alanları olmayan eski kayıtlar değişiklik gerektirmeden çalışır.
+`min` ve `maks` isteğe bağlıdır; bu alanları olmayan eski kayıtlar değişiklik gerektirmeden çalışır. Eski kayıtlardaki saat bilgisi (`2026-12-21T08:10`) silinmez ama gösterilmez.
 
 ## Teknik
 
