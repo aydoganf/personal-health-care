@@ -15,7 +15,8 @@ open index.html   # macOS; diğer sistemlerde dosyaya çift tıkla
 ## Özellikler
 
 - **Ölçümlerim:** Şeker (mg/dL) ve kilo (kg) için ayrı giriş formu, çizgi grafik ve kayıt listesi.
-- **Tahlillerim:** Daha önce girilmiş bir tahlili listeden seçme ya da ad ve isteğe bağlı birimle yeni tahlil ekleme.
+- **Tahlillerim:** Tüm tahliller son değer, tarih ve değişimle listelenir; yeni tahlil ad ve isteğe bağlı birimle eklenir. Tahlile tıklanınca grafik, değer ekleme formu ve kayıtların olduğu detay sayfası açılır.
+- **Referans aralığı:** Tahlile isteğe bağlı min ve maks girilebilir, sonradan değiştirilebilir ya da kaldırılabilir. Sonuçlar listede, kayıtlarda ve grafikte Düşük, Aralıkta ya da Yüksek olarak işaretlenir. Aralık tahlile aittir; değişince eski kayıtlar da yeni aralığa göre işaretlenir.
 - **Ondalık değerler:** `98.5` ve `98,5` kabul edilir. Nokta her zaman ondalık ayracıdır; `1.250` değeri `1.25` olarak kaydedilir.
 - **Silme ve geri alma:** Silinen kayıt 8 saniye içinde geri alınabilir. Son kaydı silinen tahlil listeden kalkar.
 - **Mobil uyum:** Telefon ekranında menü üste taşınır, kartlar alt alta dizilir.
@@ -38,11 +39,15 @@ Veri yapısı:
     {
       "ad": "HbA1c",
       "birim": "%",
+      "min": 4,
+      "maks": 6,
       "kayitlar": [{ "id": "...", "tarih": "2026-12-10", "deger": 5.5 }]
     }
   ]
 }
 ```
+
+`min` ve `maks` isteğe bağlıdır; bu alanları olmayan eski kayıtlar değişiklik gerektirmeden çalışır.
 
 ## Teknik
 
@@ -50,4 +55,4 @@ Saf HTML, CSS ve JavaScript; kütüphane kullanılmaz, grafikler SVG ile çizili
 
 ## Not
 
-Bu uygulama yalnızca kişisel kayıt tutmak içindir. Değerleri yorumlamaz, tıbbi tavsiye vermez.
+Bu uygulama yalnızca kişisel kayıt tutmak içindir. Yalnızca değerin senin girdiğin aralıkta olup olmadığını gösterir; sonuçları yorumlamaz, tıbbi tavsiye vermez.

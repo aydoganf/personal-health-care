@@ -9,12 +9,13 @@
 :root {
   --zemin: #fbf7f5; --yuzey: #ffffff; --vurgu: #fbe5df; --cizgi: #efe0da;
   --metin: #3a2723; --ikincil: #735c56; --marka: #b5432b; --marka-koyu: #963521;
-  --hata: #8a1538; --hata-zemin: #fbe8ee;
+  --hata: #8a1538; --hata-zemin: #fbe8ee; --iyi: #1f6e46; --iyi-zemin: #e3f2e8;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { margin: 0; background: var(--zemin); color: var(--metin); font: 500 14px/20px Manrope, system-ui, sans-serif; }
 button, input, select { font: inherit; }
+h1:focus { outline: none; }
 :focus-visible { outline: 2px solid var(--marka); outline-offset: 2px; }
 .app { min-height: 100vh; display: flex; }
 aside { flex: 0 0 232px; padding: 24px 16px; background: var(--yuzey); border-right: 1px solid var(--cizgi); display: flex; flex-direction: column; gap: 32px; }
@@ -29,7 +30,23 @@ h1 { margin: 0 0 24px; font-size: 32px; line-height: 40px; font-weight: 600; let
 h2 { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 22px; line-height: 30px; font-weight: 600; overflow-wrap: anywhere; }
 svg.i { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; }
-.grid.labs { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+.grid.detay { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+.yan { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+.ust { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+.ust h1 { margin: 0; }
+#yeni-tahlil { margin-bottom: 24px; }
+.geri { display: inline-flex; align-items: center; min-height: 44px; padding-right: 12px; color: var(--marka); text-decoration: none; }
+.geri:hover { text-decoration: underline; }
+#detay-baslik { overflow-wrap: anywhere; }
+.tahliller { background: var(--yuzey); border: 1px solid var(--cizgi); border-radius: 20px; overflow: hidden; }
+.tahliller ul { margin: 0; padding: 0; list-style: none; }
+.tahliller .empty { height: 200px; border-radius: 0; background: none; }
+.satir { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1.5fr) minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(0, 1.5fr) 20px; gap: 4px 16px; align-items: center; min-height: 72px; padding: 12px 24px; border-top: 1px solid var(--cizgi); color: var(--ikincil); text-decoration: none; }
+.satir.bas { min-height: 48px; border-top: 0; }
+a.satir:hover { background: var(--zemin); }
+a.satir:focus-visible { outline-offset: -2px; border-radius: 20px; }
+.satir .ad { color: var(--metin); font-size: 18px; line-height: 28px; font-weight: 600; overflow-wrap: anywhere; }
+.satir .son b { color: var(--metin); font-size: 22px; line-height: 30px; font-weight: 600; }
 .card { min-width: 0; padding: 24px; background: var(--yuzey); border: 1px solid var(--cizgi); border-radius: 20px; display: flex; flex-direction: column; gap: 16px; }
 .big { font-size: 56px; line-height: 64px; font-weight: 700; letter-spacing: -.01em; overflow-wrap: anywhere; }
 .big small { margin-left: 8px; font-size: 18px; line-height: 28px; font-weight: 400; letter-spacing: 0; color: var(--ikincil); }
@@ -47,12 +64,24 @@ svg.i { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor;
 .y, .x { position: absolute; font-size: 13px; line-height: 18px; color: var(--ikincil); white-space: nowrap; pointer-events: none; }
 .y { right: 100%; margin-right: 8px; transform: translateY(-50%); font-variant-numeric: tabular-nums; }
 .x { top: 100%; margin-top: 8px; transform: translateX(-50%); }
+.bant { position: absolute; left: 0; right: 0; background: var(--iyi); opacity: .08; pointer-events: none; }
+.sinir { position: absolute; left: 0; right: 0; border-top: 1.5px dashed var(--ikincil); pointer-events: none; }
+.sinir span { position: absolute; right: 0; bottom: 4px; padding: 0 4px; border-radius: 6px; background: var(--yuzey); font-size: 13px; line-height: 18px; color: var(--ikincil); }
+.sinir.alt span { right: auto; left: 0; }
+.durum { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 6px; background: var(--hata-zemin); color: var(--hata); font-size: 14px; line-height: 20px; font-weight: 600; letter-spacing: 0; white-space: nowrap; }
+.durum.aralikta { background: var(--iyi-zemin); color: var(--iyi); }
+.durum svg.i { width: 16px; height: 16px; }
+.degerler { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; }
+td.v .durum { margin-right: 8px; vertical-align: middle; }
+td.v .sayi { display: inline-block; min-width: 44px; vertical-align: middle; }
+.baslik { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.bag { min-height: 44px; padding: 0; border: 0; background: none; color: var(--marka); text-decoration: underline; white-space: nowrap; cursor: pointer; }
 .tip { position: absolute; z-index: 2; padding: 8px 12px; border-radius: 10px; background: var(--metin); color: #fff; white-space: nowrap; pointer-events: none; }
 form { display: flex; flex-direction: column; gap: 12px; }
 .fields { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
 label { flex: 1 1 130px; min-width: 0; display: flex; flex-direction: column; gap: 4px; color: var(--ikincil); }
 label.wide { flex-basis: 190px; }
-form > label { flex: none; }
+form > label, form > .save { flex: none; }
 input, select { width: 100%; min-width: 0; height: 48px; padding: 0 12px; border: 1px solid var(--ikincil); border-radius: 16px; background: var(--yuzey); color: var(--metin); }
 input[aria-invalid="true"] { border: 2px solid var(--hata); }
 .save { height: 48px; padding: 0 24px; border: 0; border-radius: 16px; background: var(--marka); color: #fff; cursor: pointer; }
@@ -71,7 +100,7 @@ th.d, td.d { width: 52px; text-align: right; }
 .toast button { min-height: 32px; border: 0; background: none; color: #fff; font-weight: 700; text-decoration: underline; cursor: pointer; }
 .toast button:focus-visible { outline-color: #fff; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-@media (max-width: 1080px) { .grid, .grid.labs { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 1080px) { .grid, .grid.detay { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 760px) {
   .app { flex-direction: column; }
   aside { flex: none; padding: 16px; gap: 12px; border-right: 0; border-bottom: 1px solid var(--cizgi); }
@@ -81,7 +110,14 @@ th.d, td.d { width: 52px; text-align: right; }
   .note { display: none; }
   main { padding: 24px 16px; }
   .card { padding: 16px; }
-  .save { flex: 1 1 100%; }
+  .fields .save { flex: 1 1 100%; }
+  .satir { grid-template-columns: minmax(0, 1fr) auto 20px; padding: 12px 16px; }
+  .satir.bas { display: none; }
+  .satir .son { text-align: right; }
+  .satir svg { grid-column: 3; grid-row: 1 / span 2; }
+  .satir .tarih { grid-column: 1; grid-row: 2; }
+  .satir .durumu { grid-column: 2; grid-row: 2; text-align: right; }
+  .satir .durumu.yok, .satir .fark { display: none; }
 }
 </style>
 </head>
@@ -128,28 +164,67 @@ th.d, td.d { width: 52px; text-align: right; }
       </div>
     </section>
     <section id="sayfa-tahliller" hidden>
-      <h1>Tahlillerim</h1>
-      <div class="grid labs">
-        <section class="card" aria-label="Tahlil değeri gir">
-          <form novalidate id="tahlil-form">
-            <label><span>Tahlil</span><select name="tahlil"></select></label>
-            <div class="fields" id="yeni-alanlar">
-              <label class="wide"><span>Yeni tahlil adı</span><input name="ad" type="text" autocomplete="off" maxlength="60" placeholder="Örn. Ferritin"></label>
-              <label><span>Birim (isteğe bağlı)</span><input name="birim" type="text" autocomplete="off" maxlength="20" placeholder="Örn. ng/mL"></label>
-            </div>
-            <div class="fields">
-              <label><span id="tahlil-deger-etiket">Değer</span><input name="deger" type="text" inputmode="decimal" autocomplete="off" placeholder="5.5"></label>
-              <label><span>Tarih</span><input name="tarih" type="date"></label>
-            </div>
+      <div class="ust">
+        <h1>Tahlillerim</h1>
+        <button type="button" class="save" id="yeni-ac" aria-expanded="false" aria-controls="yeni-tahlil">+ Yeni tahlil</button>
+      </div>
+      <section class="card" id="yeni-tahlil" aria-labelledby="b-yeni" hidden>
+        <h2 id="b-yeni">Yeni tahlil</h2>
+        <form novalidate>
+          <div class="fields">
+            <label class="wide"><span>Tahlil adı</span><input name="ad" type="text" autocomplete="off" maxlength="60" placeholder="Örn. Ferritin"></label>
+            <label><span>Birim (isteğe bağlı)</span><input name="birim" type="text" autocomplete="off" maxlength="20" placeholder="Örn. ng/mL"></label>
+            <label><span>Min (isteğe bağlı)</span><input name="min" type="text" inputmode="decimal" autocomplete="off" placeholder="Örn. 13"></label>
+            <label><span>Maks (isteğe bağlı)</span><input name="maks" type="text" inputmode="decimal" autocomplete="off" placeholder="Örn. 150"></label>
+          </div>
+          <div class="fields">
+            <label><span>Değer</span><input name="deger" type="text" inputmode="decimal" autocomplete="off" placeholder="5.5"></label>
+            <label class="wide"><span>Tarih</span><input name="tarih" type="date"></label>
             <button class="save">Kaydet</button>
-            <div class="err" role="alert" hidden></div>
-          </form>
-        </section>
-        <section class="card" id="tahlil-detay" aria-labelledby="tahlil-baslik">
-          <h2 id="tahlil-baslik"></h2>
-          <div class="ozet"></div>
-          <div class="liste"></div>
-        </section>
+          </div>
+          <div class="err" role="alert" hidden></div>
+        </form>
+      </section>
+      <div class="tahliller" id="tahlil-listesi"></div>
+    </section>
+    <section id="sayfa-tahlil" hidden>
+      <a class="geri" href="#tahliller">← Tahlillerim</a>
+      <h1 id="detay-baslik" tabindex="-1"></h1>
+      <div class="grid detay">
+        <section class="card" aria-label="Son değer ve grafik"><div class="ozet"></div></section>
+        <div class="yan">
+          <section class="card" aria-labelledby="b-ekle">
+            <h2 id="b-ekle">Değer ekle</h2>
+            <form novalidate>
+              <div class="fields">
+                <label><span id="detay-etiket">Değer</span><input name="deger" type="text" inputmode="decimal" autocomplete="off" placeholder="5.5"></label>
+                <label><span>Tarih</span><input name="tarih" type="date"></label>
+              </div>
+              <button class="save">Kaydet</button>
+              <div class="err" role="alert" hidden></div>
+            </form>
+          </section>
+          <section class="card" id="aralik" aria-labelledby="b-aralik">
+            <div class="baslik">
+              <h2 id="b-aralik">Referans aralığı</h2>
+              <button type="button" class="bag" id="aralik-ac" aria-expanded="false" aria-controls="aralik-form"></button>
+            </div>
+            <div class="sub" id="aralik-metin"></div>
+            <form novalidate id="aralik-form" hidden>
+              <div class="fields">
+                <label><span>Min</span><input name="min" type="text" inputmode="decimal" autocomplete="off" placeholder="Yok"></label>
+                <label><span>Maks</span><input name="maks" type="text" inputmode="decimal" autocomplete="off" placeholder="Yok"></label>
+              </div>
+              <button class="save">Aralığı kaydet</button>
+              <div class="err" role="alert" hidden></div>
+              <div class="sub">Tek sınır yeterli. İkisini de boşaltırsan aralık kaldırılır.</div>
+            </form>
+          </section>
+          <section class="card" aria-labelledby="b-kayit">
+            <h2 id="b-kayit">Kayıtlar</h2>
+            <div class="liste"></div>
+          </section>
+        </div>
       </div>
     </section>
   </main>
@@ -159,15 +234,13 @@ th.d, td.d { width: 52px; text-align: right; }
 <script>
 'use strict';
 const ANAHTAR = 'saglik-takibi:v1';
-const YENI = '__yeni__';
 const OLCUMLER = { seker: { ad: 'Şeker', birim: 'mg/dL' }, kilo: { ad: 'Kilo', birim: 'kg' } };
 const AYLAR = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
 const $ = (s, kok = document) => kok.querySelector(s);
 
 /* ---------- Veri ----------
-   { seker: [{id, tarih, deger}], kilo: [...], tahliller: [{ad, birim, kayitlar: [...]}] } */
+   { seker: [{id, tarih, deger}], kilo: [...], tahliller: [{ad, birim, min?, maks?, kayitlar: [...]}] } */
 const bos = () => ({ seker: [], kilo: [], tahliller: [] });
-let secili = YENI;
 let veri = oku();
 
 function oku() {
@@ -205,6 +278,23 @@ function sayi(metin) {
   return /^(\d+(\.\d+)?|\.\d+)$/.test(t) && Number.isFinite(Number(t)) ? Number(t) : null;
 }
 
+/* ---------- Referans aralığı ----------
+   min ve maks isteğe bağlıdır; alan yoksa o sınır yoktur. Sınır değerin kendisi aralıktadır. */
+const aralikVar = (t) => t.min != null || t.maks != null;
+function durum(deger, t) {
+  if (!aralikVar(t)) return null;
+  if (t.maks != null && deger > t.maks) return { ad: 'Yüksek', sinif: 'yuksek', yol: 'M12 19V5M5 12l7-7 7 7' };
+  if (t.min != null && deger < t.min) return { ad: 'Düşük', sinif: 'dusuk', yol: 'M12 5v14M5 12l7 7 7-7' };
+  return { ad: 'Aralıkta', sinif: 'aralikta', yol: 'M20 6 9 17l-5-5' };
+}
+function aralikMetni(t) {
+  const b = t.birim ? ' ' + t.birim : '';
+  if (t.min != null && t.maks != null) return `${t.min} – ${t.maks}${b}`;
+  if (t.maks != null) return `En çok ${t.maks}${b}`;
+  if (t.min != null) return `En az ${t.min}${b}`;
+  return 'Aralık girilmedi. Laboratuvar raporundaki min ve maks değerlerini eklersen sonuçların durumu burada görünür.';
+}
+
 /* ---------- Tarih ---------- */
 const zaman = (t) => new Date(t.length === 10 ? t + 'T12:00' : t).getTime();
 const iki = (n) => String(n).padStart(2, '0');
@@ -236,10 +326,22 @@ function yol(sinif, d) {
   p.setAttribute('class', sinif); p.setAttribute('d', d);
   return p;
 }
+function durumEtiketi(d) {
+  const e = el('span', 'durum ' + d.sinif);
+  e.innerHTML = `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${d.yol}"/></svg>`;
+  e.append(d.ad);
+  return e;
+}
 const sirala = (k) => [...k].sort((a, b) => zaman(a.tarih) - zaman(b.tarih));
 
+function farkYaz(k) {
+  if (k.length < 2) return 'ilk kayıt';
+  const f = Number((k[k.length - 1].deger - k[k.length - 2].deger).toFixed(4));
+  return f === 0 ? 'öncekiyle aynı' : `öncekine göre ${f > 0 ? '+' : '−'}${Math.abs(f)}`;
+}
+
 /* ---------- Özet ve grafik ---------- */
-function ozetCiz(kutu, kayitlar, ad, birim) {
+function ozetCiz(kutu, kayitlar, ad, birim, aralik = {}) {
   const k = sirala(kayitlar);
   if (!k.length) {
     kutu.replaceChildren(el('div', 'empty', 'Henüz kayıt yok. İlk değeri girdiğinde grafik burada görünecek.'));
@@ -248,12 +350,10 @@ function ozetCiz(kutu, kayitlar, ad, birim) {
   const son = k[k.length - 1];
   const buyuk = el('div', 'big', String(son.deger));
   if (birim) buyuk.append(el('small', '', birim));
-  let fark = 'ilk kayıt';
-  if (k.length > 1) {
-    const f = Number((son.deger - k[k.length - 2].deger).toFixed(4));
-    fark = f === 0 ? 'öncekiyle aynı' : `öncekine göre ${f > 0 ? '+' : '−'}${Math.abs(f)}`;
-  }
-  kutu.replaceChildren(buyuk, el('div', 'sub', `${tarihYaz(son.tarih)} · ${fark}`), grafik(k, ad, birim));
+  const ust = el('div', 'degerler'), d = durum(son.deger, aralik);
+  ust.append(buyuk);
+  if (d) ust.append(durumEtiketi(d));
+  kutu.replaceChildren(ust, el('div', 'sub', `${tarihYaz(son.tarih)} · ${farkYaz(k)}`), grafik(k, ad, birim, aralik));
 }
 
 function olcek(degerler) {
@@ -269,13 +369,21 @@ function olcek(degerler) {
   return { alt: alt * adim, ust: ust * adim, cizgiler };
 }
 
-function grafik(k, ad, birim) {
-  const o = olcek(k.map((x) => x.deger));
+function grafik(k, ad, birim, sinirlar) {
+  const { min, maks } = sinirlar;
+  const noktalar = [...k.map((x) => x.deger), min, maks].filter((x) => x != null);
+  // Tek sınır varsa aralığın açık tarafında da bant görünsün diye eksene pay bırak.
+  if ((min == null) !== (maks == null)) {
+    const pay = (Math.max(...noktalar) - Math.min(...noktalar) || Math.max(...noktalar) * 0.1 || 1) * 0.3;
+    noktalar.push(min == null ? Math.max(0, maks - pay) : min + pay);
+  }
+  const o = olcek(noktalar);
+  const Y = (v) => 100 - ((v - o.alt) / (o.ust - o.alt)) * 100;
   const t0 = zaman(k[0].tarih), aralik = zaman(k[k.length - 1].tarih) - t0;
   const n = k.map((x) => ({
     x: aralik ? ((zaman(x.tarih) - t0) / aralik) * 100 : 50,
-    y: 100 - ((x.deger - o.alt) / (o.ust - o.alt)) * 100,
-    metin: `${x.deger}${birim ? ' ' + birim : ''} · ${tarihYaz(x.tarih)}`
+    y: Y(x.deger),
+    metin: [`${x.deger}${birim ? ' ' + birim : ''}`, tarihYaz(x.tarih), durum(x.deger, sinirlar)?.ad].filter(Boolean).join(' · ')
   }));
   const plot = el('div', 'plot');
   plot.tabIndex = 0;
@@ -286,7 +394,18 @@ function grafik(k, ad, birim) {
   svg.append(yol('gridline', o.cizgiler.map((c) => `M0 ${c.oran}H100`).join('')));
   if (n.length > 1) {
     const cizgi = 'M' + n.map((p) => `${p.x} ${p.y}`).join('L');
-    svg.append(yol('area', `${cizgi}L${n[n.length - 1].x} 100L${n[0].x} 100Z`), yol('line', cizgi));
+    // Aralık bandı varken alan dolgusu çizilmez; iki renk üst üste binmesin.
+    if (min == null && maks == null) svg.append(yol('area', `${cizgi}L${n[n.length - 1].x} 100L${n[0].x} 100Z`));
+    svg.append(yol('line', cizgi));
+  }
+  if (min != null || maks != null) {
+    const ustY = maks != null ? Y(maks) : 0, altY = min != null ? Y(min) : 100, bant = el('div', 'bant');
+    bant.style.top = ustY + '%'; bant.style.height = altY - ustY + '%';
+    plot.append(bant);
+    for (const [v, m, sinif] of [[maks, 'maks', 'sinir'], [min, 'min', 'sinir alt']]) {
+      if (v == null) continue;
+      const c = el('div', sinif); c.style.top = Y(v) + '%'; c.append(el('span', '', `${m} ${v}`)); plot.append(c);
+    }
   }
   plot.append(svg);
   for (const c of o.cizgiler) { const e = el('div', 'y', c.etiket); e.style.top = c.oran + '%'; plot.append(e); }
@@ -334,7 +453,7 @@ function grafik(k, ad, birim) {
 }
 
 /* ---------- Kayıt listesi ---------- */
-function listeCiz(kutu, kayitlar, sil) {
+function listeCiz(kutu, kayitlar, sil, aralik = {}) {
   const k = sirala(kayitlar).reverse();
   if (!k.length) { kutu.replaceChildren(); return; }
   const tablo = el('table'), bas = el('thead'), govde = el('tbody'), tr = el('tr');
@@ -348,7 +467,10 @@ function listeCiz(kutu, kayitlar, sil) {
     b.innerHTML = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6"/></svg>';
     b.addEventListener('click', () => sil(x));
     son.append(b);
-    satir.append(el('td', '', tarihYaz(x.tarih)), el('td', 'v', String(x.deger)), son);
+    const hucre = el('td', 'v'), d = durum(x.deger, aralik);
+    if (d) hucre.append(durumEtiketi(d));
+    hucre.append(el('span', 'sayi', String(x.deger)));
+    satir.append(el('td', '', tarihYaz(x.tarih)), hucre, son);
     govde.append(satir);
   }
   tablo.append(bas, govde);
@@ -381,20 +503,49 @@ function olcumCiz(tur) {
   });
 }
 
-function tahlilCiz() {
-  const sec = $('#tahlil-form').elements.tahlil;
-  if (secili !== YENI && !tahlilBul(veri, secili)) secili = veri.tahliller[0]?.ad ?? YENI;
-  const adlar = veri.tahliller.map((t) => t.ad).sort((a, b) => a.localeCompare(b, 'tr'));
-  sec.replaceChildren(...adlar.map((a) => new Option(a, a)), new Option('+ Yeni tahlil ekle', YENI));
-  sec.value = secili;
-  const t = secili === YENI ? null : tahlilBul(veri, secili);
-  $('#yeni-alanlar').hidden = Boolean(t);
-  $('#tahlil-deger-etiket').textContent = t?.birim ? `Değer (${t.birim})` : 'Değer';
-  $('#tahlil-baslik').textContent = t ? t.ad : 'Yeni tahlil';
-  const kart = $('#tahlil-detay');
-  ozetCiz($('.ozet', kart), t ? t.kayitlar : [], t ? t.ad : '', t ? t.birim : '');
-  listeCiz($('.liste', kart), t ? t.kayitlar : [], (x) => {
-    const { ad, birim } = t;
+const tahlilAdresi = (ad) => '#tahlil/' + encodeURIComponent(ad);
+function acikTahlil() {
+  if (!location.hash.startsWith('#tahlil/')) return null;
+  try { return decodeURIComponent(location.hash.slice(8)); } catch { return ''; }
+}
+
+function tahlilListesiCiz() {
+  const kutu = $('#tahlil-listesi');
+  if (!veri.tahliller.length) {
+    kutu.replaceChildren(el('div', 'empty', 'Henüz tahlil yok. “+ Yeni tahlil” ile ilk sonucunu ekle.'));
+    return;
+  }
+  const bas = el('div', 'satir bas'), ul = el('ul');
+  bas.setAttribute('aria-hidden', 'true');
+  bas.append(...['Tahlil', 'Son değer', 'Durum', 'Tarih', 'Değişim', ''].map((m) => el('span', '', m)));
+  for (const t of [...veri.tahliller].sort((a, b) => a.ad.localeCompare(b.ad, 'tr'))) {
+    const k = sirala(t.kayitlar), son = k[k.length - 1];
+    if (!son) continue;
+    const li = el('li'), a = el('a', 'satir'), deger = el('span', 'son');
+    a.href = tahlilAdresi(t.ad);
+    deger.append(el('b', '', String(son.deger)), t.birim ? ' ' + t.birim : '');
+    const d = durum(son.deger, t), durumu = el('span', d ? 'durumu' : 'durumu yok', d ? undefined : '–');
+    if (d) durumu.append(durumEtiketi(d));
+    a.append(el('span', 'ad', t.ad), deger, durumu, el('span', 'tarih', tarihYaz(son.tarih)), el('span', 'fark', farkYaz(k)));
+    a.insertAdjacentHTML('beforeend', '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>');
+    li.append(a); ul.append(li);
+  }
+  kutu.replaceChildren(bas, ul);
+}
+
+function tahlilDetayCiz() {
+  const adres = acikTahlil();
+  if (adres === null) return;
+  const t = tahlilBul(veri, adres);
+  // Silinmiş ya da bilinmeyen tahlil: listeye dön.
+  if (!t || !t.kayitlar.length) { location.replace('#tahliller'); return; }
+  const { ad, birim } = t, sayfa = $('#sayfa-tahlil');
+  $('#detay-baslik').textContent = ad;
+  $('#detay-etiket').textContent = birim ? `Değer (${birim})` : 'Değer';
+  ozetCiz($('.ozet', sayfa), t.kayitlar, ad, birim, t);
+  $('#aralik-metin').textContent = aralikMetni(t);
+  aralikDugmesi(t);
+  listeCiz($('.liste', sayfa), t.kayitlar, (x) => {
     const tamam = guncelle((v) => {
       const h = tahlilBul(v, ad);
       if (!h) return;
@@ -402,23 +553,25 @@ function tahlilCiz() {
       // Son kaydı da silinen tahlil listeden çıkar.
       if (!h.kayitlar.length) v.tahliller = v.tahliller.filter((y) => y !== h);
     });
-    if (tamam) bildir('Kayıt silindi.', () => {
-      secili = ad;
-      guncelle((v) => {
-        const h = tahlilBul(v, ad);
-        if (h) h.kayitlar.push(x); else v.tahliller.push({ ad, birim, kayitlar: [x] });
-      });
-    });
-  });
+    if (tamam) bildir('Kayıt silindi.', () => guncelle((v) => tahlileEkle(v, t, x)));
+  }, t);
 }
 
-function ciz() { olcumCiz('seker'); olcumCiz('kilo'); tahlilCiz(); }
+// Var olan tahlilin birimi ve aralığı korunur; yeni tahlil verilen bilgilerle açılır.
+function tahlileEkle(v, { ad, birim, min, maks }, kayit) {
+  const h = tahlilBul(v, ad);
+  if (h) h.kayitlar.push(kayit); else v.tahliller.push({ ad, birim, min, maks, kayitlar: [kayit] });
+}
+
+function ciz() { olcumCiz('seker'); olcumCiz('kilo'); tahlilListesiCiz(); tahlilDetayCiz(); }
 
 function sayfaCiz() {
-  const tahlil = location.hash === '#tahliller';
+  const detay = acikTahlil() !== null, liste = location.hash === '#tahliller', tahlil = detay || liste;
   $('#sayfa-olcumler').hidden = tahlil;
-  $('#sayfa-tahliller').hidden = !tahlil;
-  document.title = (tahlil ? 'Tahlillerim' : 'Ölçümlerim') + ' · Sağlık takibi';
+  $('#sayfa-tahliller').hidden = !liste;
+  $('#sayfa-tahlil').hidden = !detay;
+  tahlilDetayCiz();
+  document.title = (detay ? $('#detay-baslik').textContent : liste ? 'Tahlillerim' : 'Ölçümlerim') + ' · Sağlık takibi';
   document.querySelectorAll('nav a').forEach((a) => {
     if ((a.hash === '#tahliller') === tahlil) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
@@ -438,6 +591,18 @@ function kayitOku(form) {
   if (!tarih) return hata(form, 'tarih', 'Tarih seç');
   return { id: yeniId(), tarih, deger };
 }
+// Boş alan "sınır yok" demektir. Hata varsa gösterir ve undefined döner.
+function aralikOku(form) {
+  const sonuc = {};
+  for (const alan of ['min', 'maks']) {
+    const ham = form.elements[alan].value;
+    if (!ham.trim()) continue;
+    sonuc[alan] = sayi(ham);
+    if (sonuc[alan] === null) return hata(form, alan, 'Geçerli bir sayı gir ya da boş bırak');
+  }
+  if (sonuc.min != null && sonuc.maks != null && sonuc.min >= sonuc.maks) return hata(form, 'maks', 'Maks, min değerinden büyük olmalı');
+  return sonuc;
+}
 function temizle(form, saatli) {
   hata(form);
   form.elements.deger.value = '';
@@ -456,39 +621,84 @@ for (const tur of Object.keys(OLCUMLER)) {
   });
 }
 
-const tForm = $('#tahlil-form');
-tForm.elements.tarih.value = simdi(false);
-tForm.elements.tahlil.addEventListener('change', (e) => {
-  secili = e.target.value;
-  hata(tForm);
-  tahlilCiz();
-  if (secili === YENI) tForm.elements.ad.focus();
-});
-tForm.addEventListener('submit', (e) => {
+const yeniKart = $('#yeni-tahlil'), yeniForm = $('form', yeniKart), yeniDugme = $('#yeni-ac');
+function yeniAc(acik) {
+  yeniKart.hidden = !acik;
+  yeniDugme.textContent = acik ? 'Vazgeç' : '+ Yeni tahlil';
+  yeniDugme.setAttribute('aria-expanded', String(acik));
+  for (const a of ['ad', 'birim', 'min', 'maks']) yeniForm.elements[a].value = '';
+  temizle(yeniForm, false);
+  if (acik) yeniForm.elements.ad.focus();
+}
+yeniDugme.addEventListener('click', () => yeniAc(yeniKart.hidden));
+yeniForm.addEventListener('submit', (e) => {
   e.preventDefault();
-  const yeni = secili === YENI;
-  const ad = yeni ? tForm.elements.ad.value.trim() : secili;
-  if (!ad) return hata(tForm, 'ad', 'Tahlil adını yaz');
-  const kayit = kayitOku(tForm);
+  const ad = yeniForm.elements.ad.value.trim(), birim = yeniForm.elements.birim.value.trim();
+  if (!ad) return hata(yeniForm, 'ad', 'Tahlil adını yaz');
+  const aralik = aralikOku(yeniForm);
+  if (!aralik) return;
+  const kayit = kayitOku(yeniForm);
   if (!kayit) return;
-  const birim = yeni ? tForm.elements.birim.value.trim() : '';
-  const onceki = secili;
-  const mevcut = tahlilBul(oku(), ad);
-  secili = mevcut ? mevcut.ad : ad;
   const tamam = guncelle((v) => {
-    const h = tahlilBul(v, ad);
-    if (h) h.kayitlar.push(kayit); else v.tahliller.push({ ad, birim, kayitlar: [kayit] });
+    tahlileEkle(v, { ad, birim, ...aralik }, kayit);
+    // Var olan tahlile aralık da yazıldıysa güncelle; boş bırakıldıysa eskisi kalır.
+    if (aralikVar(aralik)) { const h = tahlilBul(v, ad); h.min = aralik.min; h.maks = aralik.maks; }
   });
-  if (!tamam) { secili = onceki; return; }
-  temizle(tForm, false);
-  tForm.elements.ad.value = tForm.elements.birim.value = '';
-  bildir(`${secili} kaydedildi.`);
+  if (tamam) {
+    yeniAc(false);
+    yeniDugme.focus();
+    bildir(`${tahlilBul(veri, ad).ad} kaydedildi.`);
+  }
 });
 
-window.addEventListener('hashchange', sayfaCiz);
+const detayForm = $('#sayfa-tahlil form');
+detayForm.elements.tarih.value = simdi(false);
+detayForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const t = tahlilBul(veri, acikTahlil() ?? '');
+  const kayit = t && kayitOku(detayForm);
+  if (!kayit) return;
+  if (guncelle((v) => tahlileEkle(v, t, kayit))) { temizle(detayForm, false); bildir(`${t.ad} kaydedildi.`); }
+});
+
+const aralikForm = $('#aralik-form'), aralikAc = $('#aralik-ac');
+function aralikDugmesi(t) {
+  aralikAc.textContent = !aralikForm.hidden ? 'Vazgeç' : aralikVar(t) ? 'Düzenle' : 'Aralık ekle';
+  aralikAc.setAttribute('aria-expanded', String(!aralikForm.hidden));
+}
+function aralikDuzenle(acik) {
+  const t = tahlilBul(veri, acikTahlil() ?? '');
+  hata(aralikForm);
+  aralikForm.hidden = !acik;
+  $('#aralik-metin').hidden = acik;
+  if (!t) return;
+  aralikDugmesi(t);
+  if (!acik) return;
+  aralikForm.elements.min.value = t.min ?? '';
+  aralikForm.elements.maks.value = t.maks ?? '';
+  aralikForm.elements.min.focus();
+}
+aralikAc.addEventListener('click', () => aralikDuzenle(aralikForm.hidden));
+aralikForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const t = tahlilBul(veri, acikTahlil() ?? ''), aralik = aralikOku(aralikForm);
+  if (!t || !aralik) return;
+  const tamam = guncelle((v) => { const h = tahlilBul(v, t.ad); if (h) { h.min = aralik.min; h.maks = aralik.maks; } });
+  if (!tamam) return;
+  aralikDuzenle(false);
+  aralikAc.focus();
+  bildir(aralikVar(aralik) ? 'Referans aralığı kaydedildi.' : 'Referans aralığı kaldırıldı.');
+});
+
+window.addEventListener('hashchange', () => {
+  temizle(detayForm, false);
+  aralikDuzenle(false);
+  sayfaCiz();
+  window.scrollTo(0, 0);
+  if (acikTahlil() !== null) $('#detay-baslik').focus();
+});
 window.addEventListener('storage', (e) => { if (e.key === ANAHTAR || e.key === null) { veri = oku(); ciz(); } });
 
-secili = veri.tahliller[0]?.ad ?? YENI;
 ciz();
 sayfaCiz();
 </script>
