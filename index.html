@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sağlık takibi</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap">
+<style>
+:root {
+  --zemin: #fbf7f5; --yuzey: #ffffff; --vurgu: #fbe5df; --cizgi: #efe0da;
+  --metin: #3a2723; --ikincil: #735c56; --marka: #b5432b; --marka-koyu: #963521;
+  --hata: #8a1538; --hata-zemin: #fbe8ee;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--zemin); color: var(--metin); font: 500 14px/20px Manrope, system-ui, sans-serif; }
+button, input, select { font: inherit; }
+:focus-visible { outline: 2px solid var(--marka); outline-offset: 2px; }
+.app { min-height: 100vh; display: flex; }
+aside { flex: 0 0 232px; padding: 24px 16px; background: var(--yuzey); border-right: 1px solid var(--cizgi); display: flex; flex-direction: column; gap: 32px; }
+.brand { padding: 0 16px; font-size: 22px; line-height: 30px; font-weight: 600; }
+nav { display: flex; flex-direction: column; gap: 8px; }
+nav a { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 12px 16px; border-radius: 16px; color: var(--ikincil); text-decoration: none; }
+nav a:hover { background: var(--zemin); }
+nav a[aria-current="page"] { background: var(--vurgu); color: var(--marka); }
+.note { margin-top: auto; padding: 0 16px; color: var(--ikincil); font-weight: 400; }
+main { flex: 1; min-width: 0; padding: 32px; }
+h1 { margin: 0 0 24px; font-size: 32px; line-height: 40px; font-weight: 600; letter-spacing: -.005em; }
+h2 { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 22px; line-height: 30px; font-weight: 600; overflow-wrap: anywhere; }
+svg.i { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; }
+.grid.labs { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+.card { min-width: 0; padding: 24px; background: var(--yuzey); border: 1px solid var(--cizgi); border-radius: 20px; display: flex; flex-direction: column; gap: 16px; }
+.big { font-size: 56px; line-height: 64px; font-weight: 700; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.big small { margin-left: 8px; font-size: 18px; line-height: 28px; font-weight: 400; letter-spacing: 0; color: var(--ikincil); }
+.sub { color: var(--ikincil); min-height: 20px; }
+.empty { height: 276px; display: grid; place-items: center; text-align: center; padding: 24px; border-radius: 16px; background: var(--zemin); color: var(--ikincil); }
+.plot { position: relative; height: 240px; margin: 20px 16px 28px 48px; border-radius: 6px; touch-action: pan-y; }
+.plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.plot path { fill: none; vector-effect: non-scaling-stroke; }
+.gridline { stroke: var(--cizgi); stroke-width: 1; }
+.line { stroke: var(--marka); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.plot path.area { fill: var(--marka); fill-opacity: .1; }
+.dot { position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; border: 2px solid var(--yuzey); border-radius: 50%; background: var(--marka); pointer-events: none; }
+.dot.on { width: 16px; height: 16px; margin: -8px 0 0 -8px; }
+.cross { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--ikincil); pointer-events: none; }
+.y, .x { position: absolute; font-size: 13px; line-height: 18px; color: var(--ikincil); white-space: nowrap; pointer-events: none; }
+.y { right: 100%; margin-right: 8px; transform: translateY(-50%); font-variant-numeric: tabular-nums; }
+.x { top: 100%; margin-top: 8px; transform: translateX(-50%); }
+.tip { position: absolute; z-index: 2; padding: 8px 12px; border-radius: 10px; background: var(--metin); color: #fff; white-space: nowrap; pointer-events: none; }
+form { display: flex; flex-direction: column; gap: 12px; }
+.fields { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+label { flex: 1 1 130px; min-width: 0; display: flex; flex-direction: column; gap: 4px; color: var(--ikincil); }
+label.wide { flex-basis: 190px; }
+form > label { flex: none; }
+input, select { width: 100%; min-width: 0; height: 48px; padding: 0 12px; border: 1px solid var(--ikincil); border-radius: 16px; background: var(--yuzey); color: var(--metin); }
+input[aria-invalid="true"] { border: 2px solid var(--hata); }
+.save { height: 48px; padding: 0 24px; border: 0; border-radius: 16px; background: var(--marka); color: #fff; cursor: pointer; }
+.save:hover { background: var(--marka-koyu); }
+.err { display: flex; gap: 8px; padding: 8px 12px; border-radius: 10px; background: var(--hata-zemin); color: var(--hata); }
+.rows { position: relative; max-height: 320px; overflow: hidden auto; }
+table { width: 100%; border-collapse: collapse; }
+th { position: sticky; top: 0; padding: 0 0 8px; background: var(--yuzey); color: var(--ikincil); font-weight: 500; text-align: left; }
+td { height: 45px; border-top: 1px solid var(--cizgi); color: var(--ikincil); }
+th.v, td.v { text-align: right; }
+td.v { color: var(--metin); font-weight: 600; font-variant-numeric: tabular-nums; }
+th.d, td.d { width: 52px; text-align: right; }
+.del { width: 44px; height: 44px; border: 0; border-radius: 10px; background: none; color: var(--ikincil); cursor: pointer; display: inline-grid; place-items: center; }
+.del:hover { background: var(--zemin); color: var(--metin); }
+.toast { position: fixed; z-index: 5; left: 50%; bottom: 24px; transform: translateX(-50%); max-width: calc(100vw - 32px); display: flex; align-items: center; gap: 16px; padding: 12px 20px; border-radius: 16px; background: var(--metin); color: #fff; }
+.toast button { min-height: 32px; border: 0; background: none; color: #fff; font-weight: 700; text-decoration: underline; cursor: pointer; }
+.toast button:focus-visible { outline-color: #fff; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 1080px) { .grid, .grid.labs { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 760px) {
+  .app { flex-direction: column; }
+  aside { flex: none; padding: 16px; gap: 12px; border-right: 0; border-bottom: 1px solid var(--cizgi); }
+  .brand { padding: 0; }
+  nav { flex-direction: row; }
+  nav a { flex: 1; justify-content: center; padding: 12px 8px; }
+  .note { display: none; }
+  main { padding: 24px 16px; }
+  .card { padding: 16px; }
+  .save { flex: 1 1 100%; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand">Sağlık takibi</div>
+    <nav aria-label="Ana menü">
+      <a href="#olcumler"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Ölçümlerim</a>
+      <a href="#tahliller"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 2v17.500a2.500 2.500 0 0 1-5 0V2M8.500 2h7M14.500 16h-5"/></svg>Tahlillerim</a>
+    </nav>
+    <div class="note">Verilerin yalnız bu tarayıcıda saklanır</div>
+  </aside>
+  <main>
+    <section id="sayfa-olcumler">
+      <h1>Ölçümlerim</h1>
+      <div class="grid">
+        <section class="card" data-olcum="seker" aria-labelledby="b-seker">
+          <h2 id="b-seker"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.900-3-5.500s-3.500-4-4-6.500c-.500 2.500-2 4.900-4 6.500S5 13 5 15a7 7 0 0 0 7 7z"/></svg>Şeker</h2>
+          <div class="ozet"></div>
+          <form novalidate>
+            <div class="fields">
+              <label><span>Değer (mg/dL)</span><input name="deger" type="text" inputmode="decimal" autocomplete="off" placeholder="98.5"></label>
+              <label class="wide"><span>Tarih ve saat</span><input name="tarih" type="datetime-local"></label>
+              <button class="save">Kaydet</button>
+            </div>
+            <div class="err" role="alert" hidden></div>
+          </form>
+          <div class="liste"></div>
+        </section>
+        <section class="card" data-olcum="kilo" aria-labelledby="b-kilo">
+          <h2 id="b-kilo"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="3"/><path d="M6.500 8h11a2 2 0 0 1 1.900 1.500l2.500 9A2 2 0 0 1 20 21H4a2 2 0 0 1-1.900-2.500l2.500-9A2 2 0 0 1 6.500 8z"/></svg>Kilo</h2>
+          <div class="ozet"></div>
+          <form novalidate>
+            <div class="fields">
+              <label><span>Değer (kg)</span><input name="deger" type="text" inputmode="decimal" autocomplete="off" placeholder="80.5"></label>
+              <label class="wide"><span>Tarih ve saat</span><input name="tarih" type="datetime-local"></label>
+              <button class="save">Kaydet</button>
+            </div>
+            <div class="err" role="alert" hidden></div>
+          </form>
+          <div class="liste"></div>
+        </section>
+      </div>
+    </section>
+    <section id="sayfa-tahliller" hidden>
+      <h1>Tahlillerim</h1>
+      <div class="grid labs">
+        <section class="card" aria-label="Tahlil değeri gir">
+          <form novalidate id="tahlil-form">
+            <label><span>Tahlil</span><select name="tahlil"></select></label>
+            <div class="fields" id="yeni-alanlar">
+              <label class="wide"><span>Yeni tahlil adı</span><input name="ad" type="text" autocomplete="off" maxlength="60" placeholder="Örn. Ferritin"></label>
+              <label><span>Birim (isteğe bağlı)</span><input name="birim" type="text" autocomplete="off" maxlength="20" placeholder="Örn. ng/mL"></label>
+            </div>
+            <div class="fields">
+              <label><span id="tahlil-deger-etiket">Değer</span><input name="deger" type="text" inputmode="decimal" autocomplete="off" placeholder="5.5"></label>
+              <label><span>Tarih</span><input name="tarih" type="date"></label>
+            </div>
+            <button class="save">Kaydet</button>
+            <div class="err" role="alert" hidden></div>
+          </form>
+        </section>
+        <section class="card" id="tahlil-detay" aria-labelledby="tahlil-baslik">
+          <h2 id="tahlil-baslik"></h2>
+          <div class="ozet"></div>
+          <div class="liste"></div>
+        </section>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+'use strict';
+const ANAHTAR = 'saglik-takibi:v1';
+const YENI = '__yeni__';
+const OLCUMLER = { seker: { ad: 'Şeker', birim: 'mg/dL' }, kilo: { ad: 'Kilo', birim: 'kg' } };
+const AYLAR = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+const $ = (s, kok = document) => kok.querySelector(s);
+
+/* ---------- Veri ----------
+   { seker: [{id, tarih, deger}], kilo: [...], tahliller: [{ad, birim, kayitlar: [...]}] } */
+const bos = () => ({ seker: [], kilo: [], tahliller: [] });
+let secili = YENI;
+let veri = oku();
+
+function oku() {
+  let ham = null;
+  try { ham = localStorage.getItem(ANAHTAR); } catch { return bos(); }
+  if (!ham) return bos();
+  try {
+    const v = JSON.parse(ham);
+    if (![v.seker, v.kilo, v.tahliller].every(Array.isArray)) throw new Error('Beklenmeyen veri biçimi');
+    return v;
+  } catch {
+    // Bozuk veriyi silme: yedekle, boş başla.
+    try { localStorage.setItem(ANAHTAR + ':bozuk', ham); } catch {}
+    return bos();
+  }
+}
+
+// Önce depodaki son hali okur; başka sekmede girilen kayıtların üzerine yazmaz.
+function guncelle(degistir) {
+  const yeni = oku();
+  degistir(yeni);
+  try { localStorage.setItem(ANAHTAR, JSON.stringify(yeni)); }
+  catch { bildir('Kaydedilemedi: tarayıcı depolaması dolu ya da kapalı.'); return false; }
+  veri = yeni;
+  ciz();
+  return true;
+}
+
+const kucuk = (s) => s.toLocaleLowerCase('tr');
+const tahlilBul = (v, ad) => v.tahliller.find((t) => kucuk(t.ad) === kucuk(ad));
+const yeniId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+function sayi(metin) {
+  const t = metin.trim().replace(',', '.');
+  return /^(\d+(\.\d+)?|\.\d+)$/.test(t) && Number.isFinite(Number(t)) ? Number(t) : null;
+}
+
+/* ---------- Tarih ---------- */
+const zaman = (t) => new Date(t.length === 10 ? t + 'T12:00' : t).getTime();
+const iki = (n) => String(n).padStart(2, '0');
+function simdi(saatli) {
+  const d = new Date();
+  const g = `${d.getFullYear()}-${iki(d.getMonth() + 1)}-${iki(d.getDate())}`;
+  return saatli ? `${g}T${iki(d.getHours())}:${iki(d.getMinutes())}` : g;
+}
+function tarihYaz(t) {
+  const d = new Date(zaman(t));
+  return `${d.getDate()} ${AYLAR[d.getMonth()]} ${d.getFullYear()}` + (t.length > 10 ? `, ${iki(d.getHours())}.${iki(d.getMinutes())}` : '');
+}
+function eksenTarihi(ms, aralik) {
+  const d = new Date(ms), GUN = 864e5;
+  if (aralik < 2 * GUN) return `${iki(d.getHours())}.${iki(d.getMinutes())}`;
+  if (aralik > 300 * GUN) return `${AYLAR[d.getMonth()]} ${d.getFullYear()}`;
+  return `${d.getDate()} ${AYLAR[d.getMonth()]}`;
+}
+
+/* ---------- DOM yardımcıları ---------- */
+function el(etiket, sinif, metin) {
+  const e = document.createElement(etiket);
+  if (sinif) e.className = sinif;
+  if (metin !== undefined) e.textContent = metin;
+  return e;
+}
+function yol(sinif, d) {
+  const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  p.setAttribute('class', sinif); p.setAttribute('d', d);
+  return p;
+}
+const sirala = (k) => [...k].sort((a, b) => zaman(a.tarih) - zaman(b.tarih));
+
+/* ---------- Özet ve grafik ---------- */
+function ozetCiz(kutu, kayitlar, ad, birim) {
+  const k = sirala(kayitlar);
+  if (!k.length) {
+    kutu.replaceChildren(el('div', 'empty', 'Henüz kayıt yok. İlk değeri girdiğinde grafik burada görünecek.'));
+    return;
+  }
+  const son = k[k.length - 1];
+  const buyuk = el('div', 'big', String(son.deger));
+  if (birim) buyuk.append(el('small', '', birim));
+  let fark = 'ilk kayıt';
+  if (k.length > 1) {
+    const f = Number((son.deger - k[k.length - 2].deger).toFixed(4));
+    fark = f === 0 ? 'öncekiyle aynı' : `öncekine göre ${f > 0 ? '+' : '−'}${Math.abs(f)}`;
+  }
+  kutu.replaceChildren(buyuk, el('div', 'sub', `${tarihYaz(son.tarih)} · ${fark}`), grafik(k, ad, birim));
+}
+
+function olcek(degerler) {
+  const enAz = Math.min(...degerler), enCok = Math.max(...degerler);
+  const ham = ((enCok - enAz) || Math.max(enCok * 0.1, 1)) / 3;
+  const us = 10 ** Math.floor(Math.log10(ham));
+  const adim = [1, 2, 5, 10].map((q) => q * us).find((q) => q >= ham * 0.999);
+  let alt = Math.floor(enAz / adim + 1e-9), ust = Math.ceil(enCok / adim - 1e-9);
+  if (alt === ust) { alt = Math.max(0, alt - 1); ust += 1; }
+  const basamak = Math.max(0, -Math.floor(Math.log10(adim) + 1e-9));
+  const cizgiler = [];
+  for (let i = alt; i <= ust; i++) cizgiler.push({ oran: 100 - ((i - alt) / (ust - alt)) * 100, etiket: (i * adim).toFixed(basamak) });
+  return { alt: alt * adim, ust: ust * adim, cizgiler };
+}
+
+function grafik(k, ad, birim) {
+  const o = olcek(k.map((x) => x.deger));
+  const t0 = zaman(k[0].tarih), aralik = zaman(k[k.length - 1].tarih) - t0;
+  const n = k.map((x) => ({
+    x: aralik ? ((zaman(x.tarih) - t0) / aralik) * 100 : 50,
+    y: 100 - ((x.deger - o.alt) / (o.ust - o.alt)) * 100,
+    metin: `${x.deger}${birim ? ' ' + birim : ''} · ${tarihYaz(x.tarih)}`
+  }));
+  const plot = el('div', 'plot');
+  plot.tabIndex = 0;
+  plot.setAttribute('role', 'group');
+  plot.setAttribute('aria-label', `${ad} çizgi grafiği, ${k.length} kayıt. Kayıtlar arasında ok tuşlarıyla gez.`);
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 100 100'); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('aria-hidden', 'true');
+  svg.append(yol('gridline', o.cizgiler.map((c) => `M0 ${c.oran}H100`).join('')));
+  if (n.length > 1) {
+    const cizgi = 'M' + n.map((p) => `${p.x} ${p.y}`).join('L');
+    svg.append(yol('area', `${cizgi}L${n[n.length - 1].x} 100L${n[0].x} 100Z`), yol('line', cizgi));
+  }
+  plot.append(svg);
+  for (const c of o.cizgiler) { const e = el('div', 'y', c.etiket); e.style.top = c.oran + '%'; plot.append(e); }
+  let onceki = null;
+  for (const oran of aralik ? [0, 1 / 3, 2 / 3, 1] : [0.5]) {
+    const metin = aralik ? eksenTarihi(t0 + aralik * oran, aralik) : eksenTarihi(t0, 864e6);
+    if (metin === onceki) continue;
+    onceki = metin;
+    const e = el('div', 'x', metin); e.style.left = oran * 100 + '%'; plot.append(e);
+  }
+  (n.length <= 60 ? n : n.slice(-1)).forEach((p) => { const d = el('div', 'dot'); d.style.left = p.x + '%'; d.style.top = p.y + '%'; plot.append(d); });
+
+  const cross = el('div', 'cross'), nokta = el('div', 'dot on'), tip = el('div', 'tip'), canli = el('div', 'sr');
+  canli.setAttribute('aria-live', 'polite');
+  cross.hidden = nokta.hidden = tip.hidden = true;
+  plot.append(cross, nokta, tip, canli);
+  let aktif = -1;
+  const goster = (i) => {
+    aktif = i;
+    cross.hidden = nokta.hidden = tip.hidden = i < 0;
+    if (i < 0) return;
+    const p = n[i];
+    cross.style.left = nokta.style.left = tip.style.left = p.x + '%';
+    nokta.style.top = tip.style.top = p.y + '%';
+    tip.textContent = p.metin;
+    tip.style.transform = `translate(${-p.x}%, ${p.y < 20 ? '14px' : 'calc(-100% - 14px)'})`;
+  };
+  const isaret = (e) => {
+    const r = plot.getBoundingClientRect(), x = ((e.clientX - r.left) / r.width) * 100;
+    let en = 0;
+    n.forEach((p, i) => { if (Math.abs(p.x - x) < Math.abs(n[en].x - x)) en = i; });
+    goster(en);
+  };
+  plot.addEventListener('pointermove', isaret);
+  plot.addEventListener('pointerdown', isaret);
+  plot.addEventListener('pointerleave', () => goster(-1));
+  plot.addEventListener('blur', () => goster(-1));
+  plot.addEventListener('keydown', (e) => {
+    const son = n.length - 1;
+    const i = { ArrowLeft: aktif < 0 ? son : Math.max(0, aktif - 1), ArrowRight: aktif < 0 ? 0 : Math.min(son, aktif + 1), Home: 0, End: son }[e.key];
+    if (i === undefined) return;
+    e.preventDefault(); goster(i); canli.textContent = n[i].metin;
+  });
+  return plot;
+}
+
+/* ---------- Kayıt listesi ---------- */
+function listeCiz(kutu, kayitlar, sil) {
+  const k = sirala(kayitlar).reverse();
+  if (!k.length) { kutu.replaceChildren(); return; }
+  const tablo = el('table'), bas = el('thead'), govde = el('tbody'), tr = el('tr');
+  const sut = [['', 'Tarih'], ['v', 'Değer'], ['d', '']].map(([s, m]) => { const h = el('th', s, m); h.scope = 'col'; return h; });
+  sut[2].append(el('span', 'sr', 'Sil'));
+  tr.append(...sut); bas.append(tr);
+  for (const x of k) {
+    const satir = el('tr'), son = el('td', 'd'), b = el('button', 'del');
+    b.type = 'button';
+    b.setAttribute('aria-label', `${tarihYaz(x.tarih)} tarihli ${x.deger} değerini sil`);
+    b.innerHTML = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6"/></svg>';
+    b.addEventListener('click', () => sil(x));
+    son.append(b);
+    satir.append(el('td', '', tarihYaz(x.tarih)), el('td', 'v', String(x.deger)), son);
+    govde.append(satir);
+  }
+  tablo.append(bas, govde);
+  const sarmal = el('div', 'rows'); sarmal.append(tablo);
+  kutu.replaceChildren(sarmal);
+}
+
+let zamanlayici;
+function bildir(metin, geriAl) {
+  const t = $('#toast');
+  t.replaceChildren(el('span', '', metin));
+  if (geriAl) {
+    const b = el('button', '', 'Geri al');
+    b.type = 'button';
+    b.addEventListener('click', () => { t.hidden = true; geriAl(); });
+    t.append(b);
+  }
+  t.hidden = false;
+  clearTimeout(zamanlayici);
+  zamanlayici = setTimeout(() => { t.hidden = true; }, 8000);
+}
+
+/* ---------- Ekranlar ---------- */
+function olcumCiz(tur) {
+  const kart = $(`[data-olcum="${tur}"]`), { ad, birim } = OLCUMLER[tur];
+  ozetCiz($('.ozet', kart), veri[tur], ad, birim);
+  listeCiz($('.liste', kart), veri[tur], (x) => {
+    if (guncelle((v) => { v[tur] = v[tur].filter((y) => y.id !== x.id); }))
+      bildir('Kayıt silindi.', () => guncelle((v) => { v[tur].push(x); }));
+  });
+}
+
+function tahlilCiz() {
+  const sec = $('#tahlil-form').elements.tahlil;
+  if (secili !== YENI && !tahlilBul(veri, secili)) secili = veri.tahliller[0]?.ad ?? YENI;
+  const adlar = veri.tahliller.map((t) => t.ad).sort((a, b) => a.localeCompare(b, 'tr'));
+  sec.replaceChildren(...adlar.map((a) => new Option(a, a)), new Option('+ Yeni tahlil ekle', YENI));
+  sec.value = secili;
+  const t = secili === YENI ? null : tahlilBul(veri, secili);
+  $('#yeni-alanlar').hidden = Boolean(t);
+  $('#tahlil-deger-etiket').textContent = t?.birim ? `Değer (${t.birim})` : 'Değer';
+  $('#tahlil-baslik').textContent = t ? t.ad : 'Yeni tahlil';
+  const kart = $('#tahlil-detay');
+  ozetCiz($('.ozet', kart), t ? t.kayitlar : [], t ? t.ad : '', t ? t.birim : '');
+  listeCiz($('.liste', kart), t ? t.kayitlar : [], (x) => {
+    const { ad, birim } = t;
+    const tamam = guncelle((v) => {
+      const h = tahlilBul(v, ad);
+      if (!h) return;
+      h.kayitlar = h.kayitlar.filter((y) => y.id !== x.id);
+      // Son kaydı da silinen tahlil listeden çıkar.
+      if (!h.kayitlar.length) v.tahliller = v.tahliller.filter((y) => y !== h);
+    });
+    if (tamam) bildir('Kayıt silindi.', () => {
+      secili = ad;
+      guncelle((v) => {
+        const h = tahlilBul(v, ad);
+        if (h) h.kayitlar.push(x); else v.tahliller.push({ ad, birim, kayitlar: [x] });
+      });
+    });
+  });
+}
+
+function ciz() { olcumCiz('seker'); olcumCiz('kilo'); tahlilCiz(); }
+
+function sayfaCiz() {
+  const tahlil = location.hash === '#tahliller';
+  $('#sayfa-olcumler').hidden = tahlil;
+  $('#sayfa-tahliller').hidden = !tahlil;
+  document.title = (tahlil ? 'Tahlillerim' : 'Ölçümlerim') + ' · Sağlık takibi';
+  document.querySelectorAll('nav a').forEach((a) => {
+    if ((a.hash === '#tahliller') === tahlil) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  });
+}
+
+/* ---------- Formlar ---------- */
+function hata(form, alan, metin) {
+  const kutu = $('.err', form);
+  form.querySelectorAll('[aria-invalid]').forEach((e) => e.removeAttribute('aria-invalid'));
+  kutu.hidden = !metin;
+  kutu.textContent = metin || '';
+  if (metin) { form.elements[alan].setAttribute('aria-invalid', 'true'); form.elements[alan].focus(); }
+}
+function kayitOku(form) {
+  const deger = sayi(form.elements.deger.value), tarih = form.elements.tarih.value;
+  if (deger === null) return hata(form, 'deger', 'Geçerli bir sayı gir, örneğin 98.5');
+  if (!tarih) return hata(form, 'tarih', 'Tarih seç');
+  return { id: yeniId(), tarih, deger };
+}
+function temizle(form, saatli) {
+  hata(form);
+  form.elements.deger.value = '';
+  form.elements.tarih.value = simdi(saatli);
+}
+
+for (const tur of Object.keys(OLCUMLER)) {
+  const form = $(`[data-olcum="${tur}"] form`);
+  form.elements.tarih.value = simdi(true);
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const kayit = kayitOku(form);
+    if (!kayit) return;
+    if (kayit.deger === 0) return hata(form, 'deger', 'Değer sıfırdan büyük olmalı');
+    if (guncelle((v) => { v[tur].push(kayit); })) { temizle(form, true); bildir(`${OLCUMLER[tur].ad} kaydedildi.`); }
+  });
+}
+
+const tForm = $('#tahlil-form');
+tForm.elements.tarih.value = simdi(false);
+tForm.elements.tahlil.addEventListener('change', (e) => {
+  secili = e.target.value;
+  hata(tForm);
+  tahlilCiz();
+  if (secili === YENI) tForm.elements.ad.focus();
+});
+tForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const yeni = secili === YENI;
+  const ad = yeni ? tForm.elements.ad.value.trim() : secili;
+  if (!ad) return hata(tForm, 'ad', 'Tahlil adını yaz');
+  const kayit = kayitOku(tForm);
+  if (!kayit) return;
+  const birim = yeni ? tForm.elements.birim.value.trim() : '';
+  const onceki = secili;
+  const mevcut = tahlilBul(oku(), ad);
+  secili = mevcut ? mevcut.ad : ad;
+  const tamam = guncelle((v) => {
+    const h = tahlilBul(v, ad);
+    if (h) h.kayitlar.push(kayit); else v.tahliller.push({ ad, birim, kayitlar: [kayit] });
+  });
+  if (!tamam) { secili = onceki; return; }
+  temizle(tForm, false);
+  tForm.elements.ad.value = tForm.elements.birim.value = '';
+  bildir(`${secili} kaydedildi.`);
+});
+
+window.addEventListener('hashchange', sayfaCiz);
+window.addEventListener('storage', (e) => { if (e.key === ANAHTAR || e.key === null) { veri = oku(); ciz(); } });
+
+secili = veri.tahliller[0]?.ad ?? YENI;
+ciz();
+sayfaCiz();
+</script>
+</body>
+</html>
